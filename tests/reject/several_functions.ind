@@ -1,0 +1,3 @@
+// expect: 3: error: cannot prove x > 1
+func a(x) given x > 1 { return x; } ensure x > 1
+func b(x) { return x; } ensure x > 1

@@ -1,0 +1,2 @@
+// expect: t has not been given a value
+func f(x) { if (x > 0) { t = 1; } else { y = t; } return x; }

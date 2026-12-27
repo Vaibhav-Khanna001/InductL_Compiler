@@ -13,6 +13,10 @@ static int precedence(const ExprNode* e) {
     return op->op == "+" || op->op == "-" ? 2 : 3;
 }
 
+std::string NegateNode::text() const {
+    return precedence(operand) < 4 ? "-(" + operand->text() + ")" : "-" + operand->text();
+}
+
 std::string BinaryOpNode::text() const {
     int own = precedence(this);
     std::string l = left->text(), r = right->text();

@@ -57,6 +57,17 @@ public:
     std::string codegen(CodeGenerator&) const override { return name; }
 };
 
+class NegateNode : public ExprNode {
+    ExprNode* operand;
+public:
+    NegateNode(int line, ExprNode* operand) : ExprNode(line), operand(operand) {}
+    std::string text() const override;
+    void collectVariables(std::set<std::string>& names) const override { operand->collectVariables(names); }
+    DataType analyze(SymbolTable& st) const override;
+    Linear eval(Verifier& v, State& s) const override;
+    std::string codegen(CodeGenerator& cg) const override;
+};
+
 class BinaryOpNode : public ExprNode {
 public:
     const std::string op;
@@ -107,6 +118,7 @@ public:
     void collectAssigned(std::set<std::string>& names) const;
     std::vector<State> verify(Verifier& v, State s) const;
     void codegen(CodeGenerator& cg) const;
+    bool empty() const { return statements.empty(); }
 };
 
 class AssignmentNode : public StmtNode {
@@ -122,12 +134,15 @@ public:
 
 class IfNode : public StmtNode {
     Condition condition;
-    BlockNode thenBranch;
+    BlockNode thenBranch, elseBranch; // elseBranch is empty when there is no else
 public:
-    IfNode(int line, ExprNode* c, const std::vector<StmtNode*>& body)
-        : StmtNode(line), condition("if", line, c), thenBranch(body) {}
+    IfNode(int line, ExprNode* c, const std::vector<StmtNode*>& yes, const std::vector<StmtNode*>& no)
+        : StmtNode(line), condition("if", line, c), thenBranch(yes), elseBranch(no) {}
     void analyze(SymbolTable& st) const override;
-    void collectAssigned(std::set<std::string>& names) const override { thenBranch.collectAssigned(names); }
+    void collectAssigned(std::set<std::string>& names) const override {
+        thenBranch.collectAssigned(names);
+        elseBranch.collectAssigned(names);
+    }
     std::vector<State> verify(Verifier& v, State s) const override;
     void codegen(CodeGenerator& cg) const override;
 };
@@ -167,5 +182,8 @@ public:
     void analyze(SymbolTable& st) const;
     void codegen(CodeGenerator& cg) const;
 };
+
+using Program = std::vector<FunctionNode*>;
+void analyzeProgram(const Program& program);
 
 #endif

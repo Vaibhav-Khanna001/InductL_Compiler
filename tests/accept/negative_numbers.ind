@@ -1,0 +1,2 @@
+// expect: ok
+func f(x) given x > -5 given -x > -10 { y = -5; z = x - -5; w = -(x + 1) * -1; return z; } ensure z > 0 ensure y == -5 ensure x < 10 ensure w == x + 1

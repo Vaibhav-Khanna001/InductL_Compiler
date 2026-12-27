@@ -53,8 +53,8 @@ InductL refuses anything it cannot prove, so it sometimes refuses a program that
 - After a loop, it knows the range of each variable the loop changed, but not how those variables relate to each other.
 - It does not prove that a loop finishes. The promise is about what holds if the function returns.
 - Numbers are treated as exact, while the generated C uses `double`, which rounds.
-- There is no `else`, and values are plain numbers: no types, objects or fields.
-- Each file holds one function.
+- Values are plain numbers: no types, objects or fields.
+- A file can hold several functions, but they cannot call each other yet.
 
 ---
 

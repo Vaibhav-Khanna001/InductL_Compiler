@@ -1,0 +1,4 @@
+// expect: ok
+func a(x) given x > 1 { return x; } ensure x > 1
+
+func b(x) given x < 1 { return x; } ensure x < 1

@@ -1,0 +1,2 @@
+// expect: ok
+func sign(x) { s = 0; if (x > 0) { s = 1; } else if (x < 0) { s = -1; } else { s = 0; } return s; } ensure s >= -1 ensure s <= 1

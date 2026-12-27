@@ -44,7 +44,7 @@ def value(e, env):
 
 
 def number(r):
-    return Fraction(r.choice([0, 0, 1, 1, 2, 3, 5, 10]), r.choice([1, 1, 1, 2]))
+    return Fraction(r.choice([0, 0, 1, 1, 2, 3, 5, 10, -1, -4]), r.choice([1, 1, 1, 2]))
 
 
 def atom(r):
@@ -68,7 +68,7 @@ def block(r, depth):
 def statement(r, depth):
     kind = r.random()
     if depth and kind < 0.3:
-        return ("if", comparison(r), block(r, depth - 1))
+        return ("if", comparison(r), block(r, depth - 1), block(r, depth - 1) if r.random() < 0.5 else [])
     if depth and kind < 0.45:
         return ("while", comparison(r), block(r, depth - 1))
     if kind < 0.52:
@@ -85,6 +85,8 @@ def write(statements, indent=1):
             lines.append(f"{pad}return {text(s[1])};")
         else:
             lines += [f"{pad}{s[0]} {text(s[1])} {{", *write(s[2], indent + 1), f"{pad}}}"]
+            if s[0] == "if" and s[3]:
+                lines += [f"{pad}else {{", *write(s[3], indent + 1), f"{pad}}}"]
     return lines
 
 
@@ -101,8 +103,7 @@ def run(statements, env, fuel):
             env["result"] = value(s[1], env)
             raise Return
         elif s[0] == "if":
-            if value(s[1], env):
-                run(s[2], env, fuel)
+            run(s[2] if value(s[1], env) else s[3], env, fuel)
         else:
             while value(s[1], env):
                 run(s[2], env, fuel)
@@ -140,9 +141,7 @@ def promise(r, ends):
         limit = Fraction(0)
     if limit.denominator not in (1, 2, 4, 5, 8, 10) or not all(COMPARE[op](g, limit) for g in gaps):
         return None
-    shifted = ("+", other, limit) if limit >= 0 else ("-", other, -limit)
-    bound = shifted if other else (limit if limit >= 0 else ("-", Fraction(0), -limit))
-    return (op, name, bound)
+    return (op, name, ("+", other, limit) if other else limit)
 
 
 def try_one(seed, folder):

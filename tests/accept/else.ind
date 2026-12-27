@@ -1,0 +1,13 @@
+// expect: ok
+func larger(x, y)
+{
+    if (x > y) {
+        m = x;
+        return m;
+    } else {
+        m = y;
+        return m;
+    }
+}
+    ensure result >= x
+    ensure result >= y

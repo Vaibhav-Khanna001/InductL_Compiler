@@ -5,7 +5,7 @@
 
 extern int yyparse();
 extern FILE* yyin;
-extern FunctionNode* root;
+extern Program program;
 
 int main(int argc, char** argv) {
     if (argc < 2 || argc > 3) {
@@ -24,17 +24,18 @@ int main(int argc, char** argv) {
         yyparse();
         std::cout << "[1/4] Syntax: OK" << std::endl;
 
-        SymbolTable st;
-        root->analyze(st);
+        analyzeProgram(program);
         std::cout << "[2/4] Names and types: OK" << std::endl;
 
         Verifier verifier;
-        int returns = verifier.check(*root);
-        std::cout << "[3/4] Contracts: proven for " << root->name << ", " << returns
-                  << (returns == 1 ? " path" : " paths") << " checked" << std::endl;
+        std::cout << "[3/4] Contracts:" << std::endl;
+        for (const auto* f : program) {
+            int paths = verifier.check(*f);
+            std::cout << "    " << f->name << ": proven, " << paths << (paths == 1 ? " path" : " paths") << " checked" << std::endl;
+        }
 
         CodeGenerator cg;
-        root->codegen(cg);
+        for (const auto* f : program) f->codegen(cg);
         std::cout << "[4/4] Three-address code:" << std::endl;
         cg.dump();
 

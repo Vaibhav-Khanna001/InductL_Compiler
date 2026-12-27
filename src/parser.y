@@ -3,7 +3,7 @@
 #include <vector>
 #include "ast.hpp"
 
-FunctionNode* root;
+Program program;
 
 extern int yylex();
 void yyerror(const char* message);
@@ -33,7 +33,7 @@ void yyerror(const char* message);
 
 %type <function> function_def
 %type <expr> expression
-%type <stmt> statement
+%type <stmt> statement if_statement
 %type <stmtList> statement_list block
 %type <strList> param_list names
 %type <conditions> preconditions postconditions
@@ -41,11 +41,13 @@ void yyerror(const char* message);
 %left EQ_OP NE_OP LT_OP GT_OP LE_OP GE_OP
 %left PLUS MINUS
 %left STAR SLASH
+%right NEGATE
 
 %%
 
-program:
-    function_def { root = $1; }
+functions:
+    function_def { program.push_back($1); }
+    | functions function_def { program.push_back($2); }
     ;
 
 function_def:
@@ -84,9 +86,15 @@ statement_list:
 
 statement:
     IDENTIFIER ASSIGN expression SEMICOLON { $$ = new AssignmentNode(@1.first_line, *$1, $3); }
-    | IF_KWD LPAREN expression RPAREN block { $$ = new IfNode(@1.first_line, $3, *$5); }
+    | if_statement { $$ = $1; }
     | WHILE_KWD LPAREN expression RPAREN block { $$ = new WhileNode(@1.first_line, $3, *$5); }
     | RETURN_KWD expression SEMICOLON { $$ = new ReturnNode(@1.first_line, $2); }
+    ;
+
+if_statement:
+    IF_KWD LPAREN expression RPAREN block { $$ = new IfNode(@1.first_line, $3, *$5, {}); }
+    | IF_KWD LPAREN expression RPAREN block ELSE_KWD block { $$ = new IfNode(@1.first_line, $3, *$5, *$7); }
+    | IF_KWD LPAREN expression RPAREN block ELSE_KWD if_statement { $$ = new IfNode(@1.first_line, $3, *$5, {$7}); }
     ;
 
 expression:
@@ -102,6 +110,7 @@ expression:
     | expression LE_OP expression { $$ = new BinaryOpNode(@1.first_line, "<=", $1, $3); }
     | expression EQ_OP expression { $$ = new BinaryOpNode(@1.first_line, "==", $1, $3); }
     | expression NE_OP expression { $$ = new BinaryOpNode(@1.first_line, "!=", $1, $3); }
+    | MINUS expression %prec NEGATE { $$ = new NegateNode(@1.first_line, $2); }
     | LPAREN expression RPAREN { $$ = $2; }
     ;
 

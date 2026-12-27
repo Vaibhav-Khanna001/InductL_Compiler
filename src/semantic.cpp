@@ -11,6 +11,11 @@ DataType VariableNode::analyze(SymbolTable& st) const {
     return DataType::NUMBER;
 }
 
+DataType NegateNode::analyze(SymbolTable& st) const {
+    needNumber(operand, st);
+    return DataType::NUMBER;
+}
+
 DataType BinaryOpNode::analyze(SymbolTable& st) const {
     needNumber(left, st);
     needNumber(right, st);
@@ -45,6 +50,7 @@ static void analyzeInner(const BlockNode& block, SymbolTable& st) {
 void IfNode::analyze(SymbolTable& st) const {
     condition.analyze(st);
     analyzeInner(thenBranch, st);
+    analyzeInner(elseBranch, st);
 }
 
 void WhileNode::analyze(SymbolTable& st) const {
@@ -65,4 +71,12 @@ void FunctionNode::analyze(SymbolTable& st) const {
     st.declare("result");
     for (const auto& c : ensure) c.analyze(st);
     st.exitScope();
+}
+
+void analyzeProgram(const Program& program) {
+    std::set<std::string> names;
+    for (const auto* f : program)
+        if (!names.insert(f->name).second) throw CompileError(f->line, "there are two functions called " + f->name);
+    SymbolTable st;
+    for (const auto* f : program) f->analyze(st);
 }

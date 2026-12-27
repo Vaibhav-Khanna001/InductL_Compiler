@@ -60,6 +60,8 @@ Linear Verifier::unknown(State& s, const Interval& range, const std::string& key
 
 Linear BinaryOpNode::eval(Verifier& v, State& s) const { return v.arithmetic(*this, s); }
 
+Linear NegateNode::eval(Verifier& v, State& s) const { return *scale(operand->eval(v, s), MINUS_ONE); }
+
 Linear Verifier::arithmetic(const BinaryOpNode& e, State& s) {
     Linear l = e.left->eval(*this, s), r = e.right->eval(*this, s);
     if (e.op == "+" || e.op == "-") {
@@ -203,7 +205,7 @@ std::vector<State> IfNode::verify(Verifier& v, State s) const {
     v.assume(condition.comparison(), no, false);
     std::vector<State> states;
     if (yes.reachable) append(states, thenBranch.verify(v, yes));
-    if (no.reachable) states.push_back(no);
+    if (no.reachable) append(states, elseBranch.verify(v, no));
     return states;
 }
 
