@@ -1,2 +1,3 @@
 // expect: ok
+// run: 1 => does not hold for these numbers: ensure y == 0.3
 func f(x) { y = 0.1 + 0.2; return y; } ensure y == 0.3

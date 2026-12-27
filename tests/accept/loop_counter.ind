@@ -1,2 +1,4 @@
 // expect: ok
+// run: 4 => 4
+// run: 2.5 => 3
 func f(n) given n > 0 { i = 0; while (i < n) { i = i + 1; } return i; } ensure i >= n ensure i > 0

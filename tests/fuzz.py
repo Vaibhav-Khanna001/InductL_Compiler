@@ -3,7 +3,9 @@
 
 Writes random programs, runs them on many inputs with exact fractions, and makes
 promises right at the edge of what was seen. Every program the compiler accepts is then
-run on new inputs: a broken promise means the checker has a bug.
+run on new inputs: a broken promise means the checker has a bug. Some of the accepted
+programs are also built and run as C, which must give the same answer as running the
+source directly.
 
 Usage: tests/fuzz.py [number of programs] [seed]
 """
@@ -97,7 +99,7 @@ def run(statements, env, fuel):
             raise Skip
         if s[0] == "=":
             env[s[1]] = value(s[2], env)
-            if abs(env[s[1]].numerator) > 10**30 or env[s[1]].denominator > 10**30:
+            if abs(env[s[1]]) > 10**30 or (isinstance(env[s[1]], Fraction) and env[s[1]].denominator > 10**30):
                 raise Skip
         elif s[0] == "return":
             env["result"] = value(s[1], env)
@@ -178,13 +180,42 @@ def try_one(seed, folder):
         return "refused", None
     if done.returncode != 0:
         return "broken", f"seed {seed}: the compiler exited with {done.returncode}: {done.stderr}\n{source}"
-    for inputs, end in runs(300):
+    after = runs(300)
+    for inputs, end in after:
         if "divided by zero" in end:
             return "broken", f"seed {seed}: divides by zero for {[str(i) for i in inputs]}\n{source}"
         for p in promises:
             if not value(p, end):
                 return "broken", f"seed {seed}: breaks '{text(p)}' for {[str(i) for i in inputs]}\n{source}"
+    if seed % 5 == 0:
+        problem = compare_with_c(path, given, body, [inputs for inputs, _ in after[:6]])
+        if problem:
+            return "broken", f"seed {seed}: {problem}\n{source}"
     return ("proven" if promises and seen else "no promise"), None
+
+
+def as_double(node):
+    if isinstance(node, (tuple, list)):
+        return type(node)(as_double(part) for part in node)
+    return float(node) if isinstance(node, Fraction) else node
+
+
+def compare_with_c(path, given, body, tries):
+    subprocess.run(["gcc", "-ffp-contract=off", path + ".c", "-o", path + "_program"], check=True)
+    for inputs in tries:
+        inputs = [float(i) for i in inputs]
+        try:
+            end = finish(as_double(given), as_double(body), inputs)
+        except (ZeroDivisionError, OverflowError):
+            continue
+        if not end:
+            continue
+        done = subprocess.run([path + "_program", *map(repr, inputs)], capture_output=True, text=True, timeout=20)
+        if "does not hold for these numbers" in done.stderr:
+            continue  # rounding
+        if done.returncode != 0 or float(done.stdout) != float("%.15g" % end["result"]):
+            return f"for {inputs} the C program gives {done.stdout or done.stderr!r}, the source gives {end['result']}"
+    return None
 
 
 def atom_of_inputs(r):

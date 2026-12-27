@@ -1,4 +1,9 @@
 // expect: ok
+// run: 500 200 => 300
+// run: 100 100 => 0
+// run: 100 200 => given balance >= amount
+// run: 5 => expects 2 numbers
+// run: 5 x => 'x' is not a number
 func withdraw(balance, amount)
     given amount > 0
     given balance >= amount

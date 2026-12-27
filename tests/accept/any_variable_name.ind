@@ -1,0 +1,12 @@
+// expect: ok
+// run: 60 => 12
+func main(speed)
+    given speed > 10
+{
+    int = speed / 10;
+    printf = int * 2;
+    _t0 = printf;
+    exit = _t0 + 0;
+    return exit;
+}
+    ensure result > 2

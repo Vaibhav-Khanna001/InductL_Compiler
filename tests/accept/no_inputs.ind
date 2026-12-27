@@ -1,0 +1,3 @@
+// expect: ok
+// run: => 5
+func f() { return 5; } ensure result == 5

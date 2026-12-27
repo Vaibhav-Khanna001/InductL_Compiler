@@ -1,0 +1,3 @@
+// expect: ok
+// run: 3 => 3
+func check(FUNC, goto_x) { return FUNC; } func returned(ENDFUNC) { return ENDFUNC; }

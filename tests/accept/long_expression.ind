@@ -1,0 +1,3 @@
+// expect: ok
+// run: 1 => 40
+func f(x) { y = x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x; return y; } ensure y == x * 40

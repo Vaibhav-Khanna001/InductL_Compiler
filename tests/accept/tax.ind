@@ -1,2 +1,3 @@
 // expect: ok
+// run: 100 => 80
 func f(balance) given balance > 0 { tax = balance * 0.2; balance = balance - tax; return balance; } ensure balance > 0

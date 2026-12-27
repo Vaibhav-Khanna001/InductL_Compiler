@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <fstream>
 #include <iostream>
 #include "ast.hpp"
 #include "transpiler.hpp"
@@ -37,10 +38,18 @@ int main(int argc, char** argv) {
         CodeGenerator cg;
         for (const auto* f : program) f->codegen(cg);
         std::cout << "[4/4] Three-address code:" << std::endl;
-        cg.dump();
+        for (const auto& i : cg.instructions) std::cout << "    " << i.text() << std::endl;
 
-        Transpiler().generateC(cg.getInstructions(), output);
-        std::cout << "To run it: gcc " << output << " -o app && ./app" << std::endl;
+        std::ofstream file(output);
+        file << generateC(cg.instructions);
+        file.close();
+        if (!file) {
+            std::cerr << "Error: could not write " << output << std::endl;
+            return 2;
+        }
+        std::cout << "To run it: gcc " << output << " -o app && ./app";
+        for (const auto& p : program.back()->params) std::cout << " <" << p << ">";
+        std::cout << std::endl;
     } catch (const CompileError& e) {
         std::cerr << source << ":" << e.line << ": error: " << e.what() << std::endl;
         return 1;

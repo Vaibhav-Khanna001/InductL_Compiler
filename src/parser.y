@@ -22,7 +22,7 @@ void yyerror(const char* message);
     std::vector<Condition>* conditions;
 }
 
-%token END 0 "end of file"
+%token END_OF_FILE 0 "end of file"
 %token <strValue> NUMBER_LITERAL "number"
 %token <strValue> IDENTIFIER "name"
 %token FUNC_KWD "func" GIVEN_KWD "given" ENSURE_KWD "ensure"

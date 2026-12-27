@@ -4,7 +4,7 @@ LEX = flex
 YACC = bison
 
 TARGET = inductl
-SRCS = src/main.cpp src/ast.cpp src/semantic.cpp src/linear.cpp src/verifier.cpp src/codegen.cpp
+SRCS = src/main.cpp src/ast.cpp src/semantic.cpp src/linear.cpp src/verifier.cpp src/codegen.cpp src/transpiler.cpp
 OBJS = $(SRCS:src/%.cpp=build/%.o) build/parser.o build/lexer.o
 
 all: $(TARGET)

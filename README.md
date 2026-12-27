@@ -52,7 +52,7 @@ InductL refuses anything it cannot prove, so it sometimes refuses a program that
 - Contracts that depend on multiplying or dividing two variables are only checked through the range of each one.
 - After a loop, it knows the range of each variable the loop changed, but not how those variables relate to each other.
 - It does not prove that a loop finishes. The promise is about what holds if the function returns.
-- Numbers are treated as exact, while the generated C uses `double`, which rounds.
+- The proof treats numbers as exact, while the generated C uses `double`. If rounding breaks a promise, the program stops with a message instead of returning a wrong value.
 - Values are plain numbers: no types, objects or fields.
 - A file can hold several functions, but they cannot call each other yet.
 
@@ -102,10 +102,13 @@ python3 tests/fuzz.py  # random programs: looks for one that is accepted but bre
 **Example:**
 
 ```bash
-./inductl tests/successfull_transac.ind
+./inductl tests/accept/withdraw.ind
+gcc output.c -o app
+./app 500 200      # prints 300
+./app 100 200      # line 5: does not hold for these numbers: given balance >= amount
 ```
 
-The compiler parses your file and checks its `ensure` contracts. It then either writes a C program to `output.c`, or stops with an error if a contract could be broken.
+The compiler checks the contracts, then either writes a C program to `output.c` or stops with an error. The last function in the file becomes the program: its inputs come from the command line. The C program checks `given` again, because the inputs come from outside, and `ensure` again, because `double` rounds.
 
 ---
 
