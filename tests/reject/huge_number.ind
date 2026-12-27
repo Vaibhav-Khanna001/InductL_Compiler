@@ -1,0 +1,2 @@
+// expect: too many digits
+func f(x) { return 99999999999999999999999; }

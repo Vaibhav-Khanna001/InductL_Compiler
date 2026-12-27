@@ -1,0 +1,2 @@
+// expect: cannot prove y > 0
+func f(x) { y = 5; if (x > 0) { y = 0; } return y; } ensure y > 0

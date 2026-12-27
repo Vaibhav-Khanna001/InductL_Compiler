@@ -1,3 +1,4 @@
+// expect: cannot prove balance > 5000
 func processTax(balance)
     given balance > 1000
 {

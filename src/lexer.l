@@ -1,26 +1,22 @@
 %{
-#include <iostream>
 #include <string>
-#include <vector>
 #include "ast.hpp"
-#include "parser.hpp" 
+#include "parser.hpp"
 
-int line_num = 1;
+#define YY_USER_ACTION yylloc.first_line = yylloc.last_line = yylineno;
 %}
 
-%option noyywrap
+%option noyywrap nounput noinput yylineno
 
 DIGIT       [0-9]
 LETTER      [a-zA-Z]
 ID          ({LETTER}|_)({LETTER}|{DIGIT}|_)*
 NUMBER      {DIGIT}+(\.{DIGIT}+)?
-WHITESPACE  [ \t\r]+
 
 %%
 
-\n              { line_num++; }
-{WHITESPACE}    { /* Skip */ }
-"//".* { /* Skip comments */ }
+[ \t\r\n]+      { /* Skip */ }
+"//".*          { /* Skip comments */ }
 
 "func"          { return FUNC_KWD; }
 "given"         { return GIVEN_KWD; }
@@ -30,7 +26,7 @@ WHITESPACE  [ \t\r]+
 "while"         { return WHILE_KWD; }
 "return"        { return RETURN_KWD; }
 
-{NUMBER}        { yylval.numValue = atof(yytext); return NUMBER_LITERAL; }
+{NUMBER}        { yylval.strValue = new std::string(yytext); return NUMBER_LITERAL; }
 {ID}            { yylval.strValue = new std::string(yytext); return IDENTIFIER; }
 
 "=="            { return EQ_OP; }
@@ -51,6 +47,6 @@ WHITESPACE  [ \t\r]+
 ","             { return COMMA; }
 ";"             { return SEMICOLON; }
 
-.               { std::cerr << "Lexical Error at line " << line_num << ": '" << yytext << "'\n"; }
+.               { throw CompileError(yylineno, std::string("unexpected character '") + yytext + "'"); }
 
 %%

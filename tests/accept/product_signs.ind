@@ -1,0 +1,2 @@
+// expect: ok
+func f(x, y) given x < 0 given y < 0 { z = x * y; return z; } ensure z > 0

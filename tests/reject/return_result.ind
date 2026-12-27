@@ -1,0 +1,2 @@
+// expect: cannot prove result > 3
+func f(x) given x > 1 { return x * 2; } ensure result > 3

@@ -1,0 +1,9 @@
+// expect: cannot prove balance >= 0
+func withdraw(balance, amount)
+    given amount > 0
+    given balance >= 0
+{
+    balance = balance - amount;
+    return balance;
+}
+    ensure balance >= 0

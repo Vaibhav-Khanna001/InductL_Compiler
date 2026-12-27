@@ -1,7 +1,7 @@
 BluePrint.txt
 
-parser.hpp
-lexer.cpp
-parser.cpp
-inductL.exe
-
+build/
+inductl
+*.exe
+output.c
+app

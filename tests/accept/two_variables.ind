@@ -1,0 +1,2 @@
+// expect: ok
+func f(x, y) given x > y { return x; } ensure x > y

@@ -1,0 +1,2 @@
+// expect: cannot prove y == 5
+func f(x) { y = 4; return y; } ensure y == 5

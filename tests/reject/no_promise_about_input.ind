@@ -1,0 +1,2 @@
+// expect: cannot prove x > 0
+func f(x) { return x; } ensure x > 0

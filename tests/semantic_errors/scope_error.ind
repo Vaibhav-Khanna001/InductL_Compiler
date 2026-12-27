@@ -1,3 +1,4 @@
+// expect: temp has not been given a value
 func test(x) {
     if (x > 0) {
         temp = 100;

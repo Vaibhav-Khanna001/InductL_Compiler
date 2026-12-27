@@ -1,0 +1,2 @@
+// expect: ok
+func f(balance, amount) given balance >= 0 { if (amount > balance) { amount = balance; } balance = balance - amount; return balance; } ensure balance >= 0

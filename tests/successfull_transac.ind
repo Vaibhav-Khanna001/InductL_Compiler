@@ -1,3 +1,4 @@
+// expect: ok
 func calculateBonus(balance, performance)
     given balance > 1000
     given performance > 5

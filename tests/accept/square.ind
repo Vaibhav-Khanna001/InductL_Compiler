@@ -1,0 +1,2 @@
+// expect: ok
+func f(x) { y = x * x; return y; } ensure y >= 0

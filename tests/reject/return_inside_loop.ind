@@ -1,0 +1,2 @@
+// expect: cannot prove x > 0
+func f(x) given x > 5 { while (x > 0 - 5) { x = x - 1; if (x < 0) { return x; } } return 1; } ensure x > 0

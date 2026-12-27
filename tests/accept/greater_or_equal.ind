@@ -1,0 +1,2 @@
+// expect: ok
+func f(x) given x >= 10 { return x; } ensure x >= 10 ensure x > 9

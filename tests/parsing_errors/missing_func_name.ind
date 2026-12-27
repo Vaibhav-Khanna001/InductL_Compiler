@@ -1,3 +1,4 @@
+// expect: expecting name
 func (x, y) { // Error: Expected a name between 'func' and '('
     return x + y;
 }

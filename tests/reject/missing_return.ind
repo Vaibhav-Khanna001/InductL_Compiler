@@ -1,0 +1,2 @@
+// expect: can end without returning a value
+func f(x) { if (x > 0) { return 1; } }

@@ -1,0 +1,2 @@
+// expect: y has no value at this return
+func f(x) { if (x > 0) { return x; } y = 1; return y; } ensure y > 0

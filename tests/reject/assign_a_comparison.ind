@@ -1,0 +1,2 @@
+// expect: needs a number
+func f(x) { y = x > 1; return y; }

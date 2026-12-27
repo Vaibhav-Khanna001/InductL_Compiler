@@ -1,0 +1,2 @@
+// expect: 'result' is reserved
+func f(x) { result = 1; return x; }

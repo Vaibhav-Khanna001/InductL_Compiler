@@ -1,0 +1,2 @@
+// expect: ok
+func f(n) given n > 0 { i = 0; while (i < n) { i = i + 1; } return i; } ensure i >= n ensure i > 0

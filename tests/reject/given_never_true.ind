@@ -1,0 +1,2 @@
+// expect: given conditions can never all be true
+func f(x) given x > 5 given x < 3 { return x; } ensure x > 100

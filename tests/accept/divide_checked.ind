@@ -1,0 +1,2 @@
+// expect: ok
+func f(x, y) given y != 0 { z = x / y; if (x != 0) { z = z / x; } return z; }

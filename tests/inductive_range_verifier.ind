@@ -1,3 +1,4 @@
+// expect: ok
 func verifyMath(x, y)
     given x > 1000
 {

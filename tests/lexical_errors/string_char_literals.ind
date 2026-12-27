@@ -1,3 +1,4 @@
+// expect: unexpected character '"'
 func test(x) {
     y = "hello"; // Error: '"' will be an unrecognized character
     return x;

@@ -1,0 +1,15 @@
+// expect: ok
+func f(x) given x >= 0 { y = 0;
+if (x > 0) { y = y + 1; }
+if (x > 1) { y = y + 1; }
+if (x > 2) { y = y + 1; }
+if (x > 3) { y = y + 1; }
+if (x > 4) { y = y + 1; }
+if (x > 5) { y = y + 1; }
+if (x > 6) { y = y + 1; }
+if (x > 7) { y = y + 1; }
+if (x > 8) { y = y + 1; }
+if (x > 9) { y = y + 1; }
+if (x > 10) { y = y + 1; }
+if (x > 11) { y = y + 1; }
+return y; } ensure y >= 0

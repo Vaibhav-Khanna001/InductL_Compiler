@@ -1,3 +1,4 @@
+// expect: 4: error: syntax error, unexpected return
 func test(x) {
     a = x + 10  // Error: Semicolon missing here
     return a;

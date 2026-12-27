@@ -72,7 +72,6 @@ public:
         outFile << "    return 0;\n";
         outFile << "}\n";
         outFile.close();
-        std::cout << "--- [SUCCESS] C Target Code Generated: " << filename << " ---" << std::endl;
     }
 };
 

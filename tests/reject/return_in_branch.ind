@@ -1,0 +1,2 @@
+// expect: cannot prove x > 0
+func f(x) { if (x < 3) { return x; } return x; } ensure x > 0

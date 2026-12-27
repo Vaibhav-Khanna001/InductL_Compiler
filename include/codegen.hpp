@@ -24,9 +24,8 @@ public: // Everything below this is accessible from main.cpp
     }
 
     void dump() {
-        std::cout << "\n--- Generated Three-Address Code (3AC) ---" << std::endl;
         for (const auto& instr : instructions) {
-            std::cout << instr << std::endl;
+            std::cout << "    " << instr << std::endl;
         }
     }
 };

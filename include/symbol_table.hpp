@@ -1,49 +1,21 @@
 #ifndef SYMBOL_TABLE_HPP
 #define SYMBOL_TABLE_HPP
 
+#include <set>
 #include <string>
-#include <unordered_map>
 #include <vector>
-#include <iostream>
 
-struct Symbol {
-    std::string name;
-    std::string type;
-    int line;
-};
-
+// The variables that have a value, one set per nested block.
 class SymbolTable {
-private:
-    // Stack of maps for nested scopes
-    std::vector<std::unordered_map<std::string, Symbol>> scopes;
-
+    std::vector<std::set<std::string>> scopes{1};
 public:
-    SymbolTable() {
-        enterScope(); // Global scope
-    }
+    void enterScope() { scopes.emplace_back(); }
+    void exitScope() { scopes.pop_back(); }
 
-    void enterScope() {
-        scopes.push_back(std::unordered_map<std::string, Symbol>());
-    }
-
-    void exitScope() {
-        if (scopes.size() > 1) scopes.pop_back();
-    }
-
-    bool declare(const std::string& name, const std::string& type, int line) {
-        // Check if already declared in the CURRENT scope
-        if (scopes.back().find(name) != scopes.back().end()) {
-            return false; 
-        }
-        scopes.back()[name] = {name, type, line};
-        return true;
-    }
-
-    bool lookup(const std::string& name) {
-        // Check from current scope upwards to global
-        for (int i = scopes.size() - 1; i >= 0; i--) {
-            if (scopes[i].find(name) != scopes[i].end()) return true;
-        }
+    void declare(const std::string& name) { scopes.back().insert(name); }
+    bool lookup(const std::string& name) const {
+        for (const auto& scope : scopes)
+            if (scope.count(name)) return true;
         return false;
     }
 };

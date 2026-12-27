@@ -1,0 +1,2 @@
+// expect: cannot divide by x: it may be 0
+func f(x) { y = 10 / x; return y; }
