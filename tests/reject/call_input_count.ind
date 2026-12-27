@@ -1,0 +1,9 @@
+// expect: fee needs 1 input, but gets 2
+func fee(amount)
+    given amount > 0
+{
+    return amount * 0.02;
+}
+    ensure result > 0
+    ensure result < amount
+func f(x) given x > 0 { return fee(x, x); }

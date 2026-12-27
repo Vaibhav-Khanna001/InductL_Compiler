@@ -37,7 +37,7 @@ while IFS= read -r file; do
             fail "$file" "with inputs $args expected '$answer', got '$got'"
         fi
     done < <(sed -n 's|^// run: ||p' "$file")
-done < <(find tests -name '*.ind' | sort)
+done < <(find tests examples -name '*.ind' | sort)
 
 echo "$passed passed, $failed failed"
 [ $failed -eq 0 ]

@@ -31,8 +31,18 @@ class Return(Exception):
     pass
 
 
-# An expression is a number, a name or (operator, left, right).
+class GivenBroken(Exception):
+    """A function was called with inputs that break its given conditions."""
+
+
+# The function that the main one may call: (given, body, promises), or None.
+helper = None
+
+
+# An expression is a number, a name or (operator, left, right); "call" is an operator too.
 def text(e):
+    if isinstance(e, tuple) and e[0] == "call":
+        return f"g({text(e[1])}, {text(e[2])})"
     if isinstance(e, tuple):
         return f"({text(e[1])} {e[0]} {text(e[2])})"
     return str(float(e)) if isinstance(e, Fraction) else e
@@ -41,6 +51,11 @@ def text(e):
 def value(e, env):
     if isinstance(e, tuple):
         left, right = value(e[1], env), value(e[2], env)
+        if e[0] == "call":
+            end = finish(helper[0], helper[1], (left, right))
+            if end is None:
+                raise GivenBroken if not all(value(g, dict(zip(INPUTS, (left, right)))) for g in helper[0]) else Skip
+            return end["result"]
         return (ARITHMETIC.get(e[0]) or COMPARE[e[0]])(left, right)
     return env[e] if isinstance(e, str) else e
 
@@ -56,6 +71,8 @@ def atom(r):
 def expression(r, depth=2):
     if depth == 0 or r.random() < 0.3:
         return atom(r)
+    if helper and r.random() < 0.3:
+        return ("call", atom(r), atom(r))
     return (r.choice("++--**/"), expression(r, depth - 1), expression(r, depth - 1))
 
 
@@ -146,31 +163,48 @@ def promise(r, ends):
     return (op, name, ("+", other, limit) if other else limit)
 
 
+def sample(r, given, body, count):
+    """Runs on random inputs: a list of (inputs, variables at the return)."""
+    ends = []
+    for _ in range(count):
+        inputs = random_inputs(r)
+        try:
+            end = finish(given, body, inputs)
+        except ZeroDivisionError:
+            end = {"fails": "divides by zero"}
+        except GivenBroken:
+            end = {"fails": "calls g with inputs it does not allow"}
+        if end:
+            ends.append((inputs, end))
+    return ends
+
+
+def function(name, given, body, promises):
+    return [f"func {name}({', '.join(INPUTS)})", *(f"    given {text(g)[1:-1]}" for g in given), "{", *write(body), "}",
+            *(f"    ensure {text(p)[1:-1]}" for p in promises)]
+
+
 def try_one(seed, folder):
     r = random.Random(seed)
+    global helper
+    helper = None
+    if r.random() < 0.4:
+        h_given = [(r.choice([">=", "<", "!="]), r.choice(INPUTS), number(r))] if r.random() < 0.5 else []
+        h_body = [("=", name, atom_of_inputs(r)) for name in LOCALS] + block(r, r.choice([0, 0, 1])) + [("return", r.choice(INPUTS + LOCALS))]
+        h_ends = sample(r, h_given, h_body, 40)
+        if len(h_ends) >= 3 and not any("fails" in e for _, e in h_ends):
+            h_promises = [p for p in (promise(r, [e for _, e in h_ends]) for _ in range(3)) if p]
+            helper = (h_given, h_body, h_promises)
     given = [(r.choice([">", ">=", "<", "<=", "!=", "=="][: 5 + (r.random() < 0.1)]), r.choice(INPUTS), number(r) if r.random() < 0.7 else r.choice(INPUTS))
              for _ in range(r.randint(1, 3))]
     body = [("=", name, atom_of_inputs(r)) for name in LOCALS] + block(r, 2) + block(r, 2) + [("return", r.choice(INPUTS + LOCALS))]
 
-    def runs(count):
-        ends = []
-        for _ in range(count):
-            inputs = random_inputs(r)
-            try:
-                end = finish(given, body, inputs)
-            except ZeroDivisionError:
-                end = {"divided by zero": True}
-            if end:
-                ends.append((inputs, end))
-        return ends
-
-    seen = runs(40)
-    if len(seen) < 3 or any("divided by zero" in e for _, e in seen):
+    seen = sample(r, given, body, 40)
+    if len(seen) < 3 or any("fails" in e for _, e in seen):
         promises = []
     else:
         promises = [p for p in (promise(r, [e for _, e in seen]) for _ in range(r.randint(1, 2))) if p]
-    source = "\n".join(["// expect: ok", f"func f({', '.join(INPUTS)})", *(f"    given {text(g)[1:-1]}" for g in given), "{",
-                        *write(body), "}", *(f"    ensure {text(p)[1:-1]}" for p in promises), ""])
+    source = "\n".join(["// expect: ok", *(function("g", *helper) if helper else []), *function("f", given, body, promises), ""])
 
     path = os.path.join(folder, f"{seed}.ind")
     with open(path, "w") as f:
@@ -180,10 +214,10 @@ def try_one(seed, folder):
         return "refused", None
     if done.returncode != 0:
         return "broken", f"seed {seed}: the compiler exited with {done.returncode}: {done.stderr}\n{source}"
-    after = runs(300)
+    after = sample(r, given, body, 300)
     for inputs, end in after:
-        if "divided by zero" in end:
-            return "broken", f"seed {seed}: divides by zero for {[str(i) for i in inputs]}\n{source}"
+        if "fails" in end:
+            return "broken", f"seed {seed}: {end['fails']} for {[str(i) for i in inputs]}\n{source}"
         for p in promises:
             if not value(p, end):
                 return "broken", f"seed {seed}: breaks '{text(p)}' for {[str(i) for i in inputs]}\n{source}"
@@ -201,12 +235,14 @@ def as_double(node):
 
 
 def compare_with_c(path, given, body, tries):
+    global helper
+    helper = as_double(helper)
     subprocess.run(["gcc", "-ffp-contract=off", path + ".c", "-o", path + "_program"], check=True)
     for inputs in tries:
         inputs = [float(i) for i in inputs]
         try:
             end = finish(as_double(given), as_double(body), inputs)
-        except (ZeroDivisionError, OverflowError):
+        except (ZeroDivisionError, OverflowError, GivenBroken):
             continue
         if not end:
             continue

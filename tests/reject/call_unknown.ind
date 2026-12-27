@@ -1,0 +1,2 @@
+// expect: there is no function called g
+func f(x) { return g(x); }

@@ -96,6 +96,55 @@ Linear Verifier::arithmetic(const BinaryOpNode& e, State& s) {
     return quotient;
 }
 
+Linear CallNode::eval(Verifier& v, State& s) const { return v.call(*this, *function, s); }
+
+Linear Verifier::call(const CallNode& e, const FunctionNode& f, State& s) {
+    std::string key = f.name + "(";
+    State inside = s;
+    inside.vars.clear();
+    for (size_t i = 0; i < f.params.size(); i++) {
+        Linear argument = e.arguments[i]->eval(*this, s);
+        inside.vars[f.params[i]] = argument;
+        key += argument.key() + ",";
+    }
+    inside.facts = s.facts;
+    inside.nonZero = s.nonZero;
+    if (reporting)
+        for (const Condition& c : f.given) {
+            std::string reason = whyNotProven(c.comparison(), inside);
+            if (!reason.empty())
+                throw CompileError(e.line, "cannot call " + f.name + ": it needs " + c.text() + ", but " + reason + " here");
+        }
+
+    // An ensure speaks about the values at the return, so an input the function changes
+    // is no longer what the caller passed. A variable that every return gives back is
+    // another name for the result.
+    std::set<std::string> assigned, returned;
+    f.body.collectAssigned(assigned);
+    f.body.collectReturned(returned);
+    for (const auto& name : assigned) inside.vars.erase(name);
+    Linear result = unknown(inside, {}, key); // the same inputs give the same result
+    const std::string only = returned.size() == 1 ? *returned.begin() : "";
+    if (inside.vars.count(only)) result = inside.vars[only];
+    else if (assigned.count(only)) inside.vars[only] = result;
+    inside.vars["result"] = result;
+
+    bool wasReporting = reporting;
+    reporting = false;
+    for (const Condition& c : f.ensure) {
+        std::set<std::string> names;
+        c.comparison().collectVariables(names);
+        bool usable = true;
+        for (const auto& name : names) usable &= inside.vars.count(name) > 0;
+        if (usable) assume(c.comparison(), inside);
+    }
+    reporting = wasReporting;
+    s.facts = inside.facts;
+    s.nonZero = inside.nonZero;
+    s.reachable = inside.reachable;
+    return result;
+}
+
 // --- Conditions ---
 
 static std::string opposite(const std::string& op) {
@@ -196,6 +245,7 @@ std::vector<State> BlockNode::verify(Verifier& v, State s) const {
 
 std::vector<State> AssignmentNode::verify(Verifier& v, State s) const {
     s.vars[name] = value->eval(v, s);
+    if (!s.reachable) return {}; // it calls a function that cannot return
     return {s};
 }
 

@@ -16,6 +16,19 @@ DataType NegateNode::analyze(SymbolTable& st) const {
     return DataType::NUMBER;
 }
 
+DataType CallNode::analyze(SymbolTable& st) const {
+    if (st.inContract) throw CompileError(line, "a contract cannot call a function");
+    auto found = st.functions.find(name);
+    if (found == st.functions.end()) throw CompileError(line, "there is no function called " + name);
+    function = found->second;
+    size_t needs = function->params.size();
+    if (needs != arguments.size())
+        throw CompileError(line, name + " needs " + std::to_string(needs) + (needs == 1 ? " input" : " inputs") +
+                                     ", but gets " + std::to_string(arguments.size()));
+    for (auto* a : arguments) needNumber(a, st);
+    return DataType::NUMBER;
+}
+
 DataType BinaryOpNode::analyze(SymbolTable& st) const {
     needNumber(left, st);
     needNumber(right, st);
@@ -23,7 +36,10 @@ DataType BinaryOpNode::analyze(SymbolTable& st) const {
 }
 
 void Condition::analyze(SymbolTable& st) const {
-    if (expression->analyze(st) != DataType::BOOLEAN)
+    st.inContract = keyword == "given" || keyword == "ensure";
+    DataType type = expression->analyze(st);
+    st.inContract = false;
+    if (type != DataType::BOOLEAN)
         throw CompileError(line, keyword + " needs a comparison such as " + text() + " > 0, not a number");
 }
 
@@ -74,9 +90,8 @@ void FunctionNode::analyze(SymbolTable& st) const {
 }
 
 void analyzeProgram(const Program& program) {
-    std::set<std::string> names;
-    for (const auto* f : program)
-        if (!names.insert(f->name).second) throw CompileError(f->line, "there are two functions called " + f->name);
     SymbolTable st;
+    for (const auto* f : program)
+        if (!st.functions.emplace(f->name, f).second) throw CompileError(f->line, "there are two functions called " + f->name);
     for (const auto* f : program) f->analyze(st);
 }

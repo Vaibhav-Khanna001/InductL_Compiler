@@ -68,6 +68,21 @@ public:
     std::string codegen(CodeGenerator& cg) const override;
 };
 
+class CallNode : public ExprNode {
+    mutable const FunctionNode* function = nullptr; // found by analyze
+public:
+    const std::string name;
+    const std::vector<ExprNode*> arguments;
+
+    CallNode(int line, const std::string& name, const std::vector<ExprNode*>& arguments)
+        : ExprNode(line), name(name), arguments(arguments) {}
+    std::string text() const override;
+    void collectVariables(std::set<std::string>& names) const override;
+    DataType analyze(SymbolTable& st) const override;
+    Linear eval(Verifier& v, State& s) const override;
+    std::string codegen(CodeGenerator& cg) const override;
+};
+
 class BinaryOpNode : public ExprNode {
 public:
     const std::string op;
@@ -104,6 +119,7 @@ public:
     virtual ~StmtNode() = default;
     virtual void analyze(SymbolTable& st) const = 0;
     virtual void collectAssigned(std::set<std::string>&) const {}
+    virtual void collectReturned(std::set<std::string>&) const {} // the text of each returned expression
     // Follows every path through the statement. Returns the states in which execution
     // carries on after it; a path that returned is not among them.
     virtual std::vector<State> verify(Verifier& v, State s) const = 0;
@@ -116,6 +132,7 @@ public:
     explicit BlockNode(const std::vector<StmtNode*>& s) : statements(s) {}
     void analyze(SymbolTable& st) const;
     void collectAssigned(std::set<std::string>& names) const;
+    void collectReturned(std::set<std::string>& texts) const;
     std::vector<State> verify(Verifier& v, State s) const;
     void codegen(CodeGenerator& cg) const;
     bool empty() const { return statements.empty(); }
@@ -143,6 +160,10 @@ public:
         thenBranch.collectAssigned(names);
         elseBranch.collectAssigned(names);
     }
+    void collectReturned(std::set<std::string>& texts) const override {
+        thenBranch.collectReturned(texts);
+        elseBranch.collectReturned(texts);
+    }
     std::vector<State> verify(Verifier& v, State s) const override;
     void codegen(CodeGenerator& cg) const override;
 };
@@ -155,6 +176,7 @@ public:
         : StmtNode(line), condition("while", line, c), body(b) {}
     void analyze(SymbolTable& st) const override;
     void collectAssigned(std::set<std::string>& names) const override { body.collectAssigned(names); }
+    void collectReturned(std::set<std::string>& texts) const override { body.collectReturned(texts); }
     std::vector<State> verify(Verifier& v, State s) const override;
     void codegen(CodeGenerator& cg) const override;
 };
@@ -163,6 +185,7 @@ class ReturnNode : public StmtNode {
     ExprNode* value;
 public:
     ReturnNode(int line, ExprNode* value) : StmtNode(line), value(value) {}
+    void collectReturned(std::set<std::string>& texts) const override { texts.insert(value->text()); }
     void analyze(SymbolTable& st) const override;
     std::vector<State> verify(Verifier& v, State s) const override;
     void codegen(CodeGenerator& cg) const override;

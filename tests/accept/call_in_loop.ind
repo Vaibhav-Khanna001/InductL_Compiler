@@ -1,0 +1,4 @@
+// expect: ok
+// run: 3 100 => 97
+func less(x) given x >= 1 { return x - 1; } ensure result >= 0
+func f(n, x) given x >= n given n >= 0 { while (n >= 1) { n = less(n); if (x >= 1) { x = less(x); } } return x; } ensure x > -1

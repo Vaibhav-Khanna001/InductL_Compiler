@@ -1,0 +1,2 @@
+// expect: cannot call ratio: it needs b != 0, but b may be equal to 0 here
+func ratio(a, b) given b != 0 { return a / b; } func f(x) { return ratio(1, x - 3); }

@@ -1,0 +1,2 @@
+// expect: ok
+func ratio(a, b) given b != 0 { return a / b; } func f(x) { if (x != 3) { return ratio(1, x - 3); } return 0; }

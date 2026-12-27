@@ -1,0 +1,4 @@
+// expect: ok
+// run: -3 9 => 9
+func larger(x, y) { if (x > y) { return x; } return y; } ensure result >= x ensure result >= y
+func largest(a, b) { return larger(larger(a, b), 0); } ensure result >= a ensure result >= b ensure result >= 0

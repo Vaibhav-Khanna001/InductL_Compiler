@@ -1,0 +1,13 @@
+// expect: 12: error: cannot call fee: it needs amount > 0, but amount may be as low as 0 here
+func fee(amount)
+    given amount > 0
+{
+    return amount * 0.02;
+}
+    ensure result > 0
+    ensure result < amount
+
+func f(x) given x >= 0
+{
+    return fee(x);
+}

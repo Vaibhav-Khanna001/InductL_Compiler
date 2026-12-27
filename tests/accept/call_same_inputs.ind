@@ -1,0 +1,2 @@
+// expect: ok
+func f(x) { return x; } func g(x) { return f(x) - f(x); } ensure result == 0

@@ -19,7 +19,10 @@ static std::string signature(const Instruction& f) {
 static std::string quoted(const std::string& s) { return "\"" + s + "\""; }
 
 static std::string statement(const Instruction& i) {
+    std::string list;
+    for (const auto& p : i.params) list += (list.empty() ? "" : ", ") + inC(p);
     switch (i.kind) {
+    case Instruction::CALL:          return "    " + inC(i.target) + " = fn_" + i.left + "(" + list + ");\n";
     case Instruction::OPERATION:     return "    " + inC(i.target) + " = " + inC(i.left) + " " + i.op + " " + inC(i.right) + ";\n";
     case Instruction::COPY:          return "    " + inC(i.target) + " = " + inC(i.left) + ";\n";
     case Instruction::JUMP_IF_FALSE: return "    if (!" + inC(i.left) + ") goto " + i.target + ";\n";
@@ -60,7 +63,8 @@ std::string generateC(const std::vector<Instruction>& instructions) {
         std::string variables, body;
         for (at++; instructions[at].kind != Instruction::END; at++) {
             const Instruction& i = instructions[at];
-            if ((i.kind == Instruction::OPERATION || i.kind == Instruction::COPY) && known.insert(i.target).second)
+            bool assigns = i.kind == Instruction::OPERATION || i.kind == Instruction::CALL || i.kind == Instruction::COPY;
+            if (assigns && known.insert(i.target).second)
                 variables += (variables.empty() ? "    double " : ", ") + inC(i.target) + " = 0";
             body += statement(i);
         }

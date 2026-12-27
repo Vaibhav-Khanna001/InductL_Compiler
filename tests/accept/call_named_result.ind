@@ -1,0 +1,4 @@
+// expect: ok
+// run: 1 => 7
+func five(x) { y = 5; return y; } ensure y == 5
+func f(x) { return five(x) + 2; } ensure result == 7

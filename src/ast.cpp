@@ -17,6 +17,16 @@ std::string NegateNode::text() const {
     return precedence(operand) < 4 ? "-(" + operand->text() + ")" : "-" + operand->text();
 }
 
+std::string CallNode::text() const {
+    std::string list;
+    for (auto* a : arguments) list += (list.empty() ? "" : ", ") + a->text();
+    return name + "(" + list + ")";
+}
+
+void CallNode::collectVariables(std::set<std::string>& names) const {
+    for (auto* a : arguments) a->collectVariables(names);
+}
+
 std::string BinaryOpNode::text() const {
     int own = precedence(this);
     std::string l = left->text(), r = right->text();
@@ -32,4 +42,8 @@ void BinaryOpNode::collectVariables(std::set<std::string>& names) const {
 
 void BlockNode::collectAssigned(std::set<std::string>& names) const {
     for (auto* s : statements) s->collectAssigned(names);
+}
+
+void BlockNode::collectReturned(std::set<std::string>& texts) const {
+    for (auto* s : statements) s->collectReturned(texts);
 }

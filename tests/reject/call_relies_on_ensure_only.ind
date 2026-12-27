@@ -1,0 +1,10 @@
+// expect: cannot prove result == x * 0.02
+func fee(amount)
+    given amount > 0
+{
+    return amount * 0.02;
+}
+    ensure result > 0
+    ensure result < amount
+
+func f(x) given x > 0 { return fee(x); } ensure result == x * 0.02

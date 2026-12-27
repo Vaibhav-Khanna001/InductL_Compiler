@@ -2,12 +2,11 @@
 #include "ast.hpp"
 
 std::string Instruction::text() const {
+    std::string list;
+    for (const auto& p : params) list += (list.empty() ? "" : ", ") + p;
     switch (kind) {
-    case FUNCTION: {
-        std::string list;
-        for (const auto& p : params) list += (list.empty() ? "" : ", ") + p;
-        return "func " + target + "(" + list + ")";
-    }
+    case FUNCTION:      return "func " + target + "(" + list + ")";
+    case CALL:          return "    " + target + " = call " + left + "(" + list + ")";
     case CHECK:         return "    check " + left + "    // " + contract;
     case OPERATION:     return "    " + target + " = " + left + " " + op + " " + right;
     case COPY:          return "    " + target + " = " + left;
@@ -26,6 +25,12 @@ std::string CodeGenerator::operation(const std::string& left, const std::string&
     return temp;
 }
 
+std::string CodeGenerator::call(const std::string& function, const std::vector<std::string>& arguments) {
+    std::string temp = "%" + std::to_string(temps++);
+    add({Instruction::CALL, temp, function, "", "", arguments, 0, ""});
+    return temp;
+}
+
 void CodeGenerator::check(const Condition& c) {
     add({Instruction::CHECK, "", c.codegen(*this), "", "", {}, c.line, c.keyword + " " + c.text()});
 }
@@ -33,6 +38,12 @@ void CodeGenerator::check(const Condition& c) {
 std::string NegateNode::codegen(CodeGenerator& cg) const {
     if (dynamic_cast<NumberNode*>(operand)) return text();
     return cg.operation("0", "-", operand->codegen(cg));
+}
+
+std::string CallNode::codegen(CodeGenerator& cg) const {
+    std::vector<std::string> values;
+    for (auto* a : arguments) values.push_back(a->codegen(cg));
+    return cg.call(name, values);
 }
 
 std::string BinaryOpNode::codegen(CodeGenerator& cg) const {

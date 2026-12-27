@@ -1,0 +1,2 @@
+// expect: a contract cannot call a function
+func g(x) { return x; } func f(x) { return x; } ensure g(x) > 0

@@ -4,6 +4,10 @@
 // over those unknowns. Every path through the function is followed separately, and the
 // conditions met on the way are kept as facts. A contract holds when the facts leave no
 // value that breaks it.
+//
+// A call is checked by contract alone: the caller proves the function's given conditions,
+// and then knows only what the function ensures. So each function is proven once, and
+// recursion needs nothing special.
 #ifndef VERIFIER_HPP
 #define VERIFIER_HPP
 
@@ -13,6 +17,7 @@
 #include "linear.hpp"
 
 class BinaryOpNode;
+class CallNode;
 class Condition;
 class ExprNode;
 class FunctionNode;
@@ -49,6 +54,7 @@ public:
     Interval rangeOf(const State& s, const Linear& e) const { return solve(e, s.facts); }
     Linear unknown(State& s, const Interval& range, const std::string& key = "");
     Linear arithmetic(const BinaryOpNode& e, State& s);
+    Linear call(const CallNode& e, const FunctionNode& f, State& s);
     void assume(const BinaryOpNode& condition, State& s, bool outcome = true);
     void limitPaths(std::vector<State>& states);
 };

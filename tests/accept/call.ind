@@ -1,0 +1,19 @@
+// expect: ok
+// run: 500 100 => 398
+// run: 50 100 => given balance >= amount * 2
+func fee(amount)
+    given amount > 0
+{
+    return amount * 0.02;
+}
+    ensure result > 0
+    ensure result < amount
+
+func withdraw(balance, amount)
+    given amount > 0
+    given balance >= amount * 2
+{
+    balance = balance - amount - fee(amount);
+    return balance;
+}
+    ensure balance > 0

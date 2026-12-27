@@ -1,14 +1,20 @@
 #ifndef SYMBOL_TABLE_HPP
 #define SYMBOL_TABLE_HPP
 
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
 
-// The variables that have a value, one set per nested block.
+class FunctionNode;
+
+// The variables that have a value, one set per nested block, and every function.
 class SymbolTable {
     std::vector<std::set<std::string>> scopes{1};
 public:
+    std::map<std::string, const FunctionNode*> functions;
+    bool inContract = false;
+
     void enterScope() { scopes.emplace_back(); }
     void exitScope() { scopes.pop_back(); }
 

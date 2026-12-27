@@ -1,0 +1,5 @@
+// expect: ok
+// run: 2 => 4
+func f(x) { return twice(x); } ensure result == x * 2
+func twice(x) { return x + x; } ensure result == x * 2
+func main(x) { return f(x); }

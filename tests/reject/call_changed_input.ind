@@ -1,0 +1,3 @@
+// expect: cannot prove x > result
+func up(x) { x = 1; return 0; } ensure x > result
+func f(x) { y = up(x); return y; } ensure x > result

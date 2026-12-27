@@ -1,0 +1,2 @@
+// expect: needs a number
+func g(x) { return x; } func f(x) { return g(x > 1); }

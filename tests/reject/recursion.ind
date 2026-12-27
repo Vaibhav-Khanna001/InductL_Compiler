@@ -1,0 +1,2 @@
+// expect: cannot call sum: it needs n >= 0, but n may be as low as just above -1 here
+func sum(n) given n >= 0 { if (n == 0) { return 0; } return n + sum(n - 1); } ensure result >= 0

@@ -17,6 +17,7 @@ void yyerror(const char* message);
     ExprNode* expr;
     StmtNode* stmt;
     FunctionNode* function;
+    std::vector<ExprNode*>* exprList;
     std::vector<StmtNode*>* stmtList;
     std::vector<std::string>* strList;
     std::vector<Condition>* conditions;
@@ -34,6 +35,7 @@ void yyerror(const char* message);
 %type <function> function_def
 %type <expr> expression
 %type <stmt> statement if_statement
+%type <exprList> arguments values
 %type <stmtList> statement_list block
 %type <strList> param_list names
 %type <conditions> preconditions postconditions
@@ -100,6 +102,7 @@ if_statement:
 expression:
     NUMBER_LITERAL { $$ = new NumberNode(@1.first_line, *$1); }
     | IDENTIFIER { $$ = new VariableNode(@1.first_line, *$1); }
+    | IDENTIFIER LPAREN arguments RPAREN { $$ = new CallNode(@1.first_line, *$1, *$3); }
     | expression PLUS expression { $$ = new BinaryOpNode(@1.first_line, "+", $1, $3); }
     | expression MINUS expression { $$ = new BinaryOpNode(@1.first_line, "-", $1, $3); }
     | expression STAR expression { $$ = new BinaryOpNode(@1.first_line, "*", $1, $3); }
@@ -112,6 +115,16 @@ expression:
     | expression NE_OP expression { $$ = new BinaryOpNode(@1.first_line, "!=", $1, $3); }
     | MINUS expression %prec NEGATE { $$ = new NegateNode(@1.first_line, $2); }
     | LPAREN expression RPAREN { $$ = $2; }
+    ;
+
+arguments:
+    /* empty */ { $$ = new std::vector<ExprNode*>(); }
+    | values { $$ = $1; }
+    ;
+
+values:
+    expression { $$ = new std::vector<ExprNode*>{$1}; }
+    | values COMMA expression { $1->push_back($3); $$ = $1; }
     ;
 
 %%

@@ -1,0 +1,16 @@
+name: tests
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y flex bison
+      - run: make -j4
+      - name: Sample programs
+        run: tests/run.sh
+      - name: Random programs, new ones on every run
+        run: python3 tests/fuzz.py 5000 $((GITHUB_RUN_NUMBER * 100000))
