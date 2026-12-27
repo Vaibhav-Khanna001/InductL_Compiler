@@ -158,7 +158,7 @@ def promise(r, ends):
     limit = {">": low - 1, ">=": low, "<": high + 1, "<=": high, "==": low, "!=": low - r.choice([0, 1])}[op]
     if op in (">", "<", "!=") and r.random() < 0.5 and 0 not in gaps:
         limit = Fraction(0)
-    if limit.denominator not in (1, 2, 4, 5, 8, 10) or not all(COMPARE[op](g, limit) for g in gaps):
+    if abs(limit) > 10**12 or limit.denominator not in (1, 2, 4, 5, 8, 10) or not all(COMPARE[op](g, limit) for g in gaps):
         return None
     return (op, name, ("+", other, limit) if other else limit)
 
